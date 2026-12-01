@@ -138,43 +138,46 @@ FILL_BLANK_RE = re.compile(r"\[\[.*?\]\]")
 
 HEADING_RE = re.compile(r"^\s{0,3}#{1,6}(\s|$)")
 
+EXISTING_RUBY_RE = re.compile(r"\[[^\]]+\]\{\.ruby[^}]*\}")
+
 
 def protect_and_annotate_line(
-        line: str, tokenizer, overrides: dict[str, str]
-        ) -> str:
+    line: str, tokenizer, overrides: dict[str, str]
+) -> str:
     # 見出し行（# 〜 ######）はルビ処理対象外
     if HEADING_RE.match(line):
         return line
 
-    # HTMLコメントとインラインコードはルビ処理対象外。
-    protected = []
+    protected: list[str] = []
 
-    def hold(match):
+    def hold(match: re.Match) -> str:
         protected.append(match.group(0))
-        return f"QZPROTECTED{len(protected)-1}XZ"
+        return f"QZPROTECTED{len(protected) - 1}XZ"
 
+    # HTMLコメント、インラインコード、[[...]] 穴埋め、既存の {.ruby ...} を保護
     line = COMMENT_RE.sub(hold, line)
     line = INLINE_CODE_RE.sub(hold, line)
-
-    # 【追加】 [[...]] の穴埋め問題パターンもルビ処理から保護する
     line = FILL_BLANK_RE.sub(hold, line)
+    line = EXISTING_RUBY_RE.sub(hold, line)
 
-    # MarkdownリンクのURL・画像パスは処理しないため、リンク先を一時退避。
-    link_targets = []
+    # MarkdownリンクのURL・画像パスは処理しないため、リンク先を一時退避
+    link_targets: list[str] = []
 
-    def hold_target(match):
+    def hold_target(match: re.Match) -> str:
         link_targets.append(match.group(0))
-        return f"QZTARGET{len(link_targets)-1}XZ"
+        return f"QZTARGET{len(link_targets) - 1}XZ"
 
     line = re.sub(r"\]\([^)]+\)", lambda m: "]" + hold_target(m), line)
 
-    # Markdownの構文文字はSudachiに渡しても概ね保持される。
+    # Sudachi で自動ルビ付与
     line = annotate_segment(line, tokenizer, overrides)
 
+    # 退避した要素を復元
     for i, value in enumerate(link_targets):
         line = line.replace(f"QZTARGET{i}XZ", value)
     for i, value in enumerate(protected):
         line = line.replace(f"QZPROTECTED{i}XZ", value)
+
     return line
 
 

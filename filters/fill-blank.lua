@@ -78,7 +78,7 @@ local function make_blank_inline(inner)
     return pandoc.RawInline("html", html)
 
   elseif quarto.doc.is_format("pdf") then
-    return pandoc.RawInline("latex", "\\underline{\\hspace{4.5cm}}")
+    return pandoc.RawInline("latex", "\\underline{\\hspace{3cm}}")
   end
 
   return nil

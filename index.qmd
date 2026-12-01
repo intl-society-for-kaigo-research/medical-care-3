@@ -12,6 +12,8 @@
 ウェブ版 ( http://intl-society-for-kaigo-research.github.io/medical-care-3/ )もあります。ウェブ版では、穴埋めを入力して確認することができます。
 :::
 
+文中にある数値 (例 38-1) は、過去問 (第38回第1問) を示しています。
+
 教員など、本サイトをご活用される方や質問などがある方は、以下の研究会にご参加ください:
 
 <a href="https://saturdaymorning.connpass.com/">https://saturdaymorning.connpass.com/</a>
